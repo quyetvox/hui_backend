@@ -36,7 +36,8 @@ class DBAccount {
       return await QueryBuilder('$tableName a')
           .select(['a.id as account_id', 'a.user_id as id', 'a.password_hash', 'u.name', 'u.role', 'u.sdt', 'u.email', 'u.address'])
           .join('${DBUser.tableName} u', 'a.user_id = u.id')
-          .whereEq('u.sdt', sdt)
+          .whereOrEq('u.sdt', sdt)
+          .whereOrEq('u.email', sdt)
           .first();
     } catch (e) {
       return null;

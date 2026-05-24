@@ -8,6 +8,8 @@ class MBillTermRes {
   final num penaltyAmount;
   final num totalBidAmount;
   final num remainingAmount;
+  final num commissionAmount;
+  final num bidAmount;
   final int isWithdrawn;
   final int type;
   final int status;
@@ -31,6 +33,8 @@ class MBillTermRes {
     required this.penaltyAmount,
     required this.totalBidAmount,
     required this.remainingAmount,
+    required this.commissionAmount,
+    required this.bidAmount,
     required this.isWithdrawn,
     required this.type,
     required this.status,
@@ -56,6 +60,8 @@ class MBillTermRes {
       penaltyAmount: map['penalty_amount'].toString().stringToNum,
       totalBidAmount: map['total_bid_amount'].toString().stringToNum,
       remainingAmount: map['remaining_amount'].toString().stringToNum,
+      commissionAmount: map['commission_amount'].toString().stringToNum,
+      bidAmount: map['bid_amount'].toString().stringToNum,
       isWithdrawn: map['is_withdrawn'].toString().stringToInt(),
       type: map['type'].toString().stringToInt(),
       status: map['status'].toString().stringToInt(),
@@ -81,6 +87,8 @@ class MBillTermRes {
         'penalty_amount': penaltyAmount,
         'total_bid_amount': totalBidAmount,
         'remaining_amount': remainingAmount,
+        'commission_amount': commissionAmount,
+        'bid_amount': bidAmount,
         'is_withdrawn': isWithdrawn,
         'type': type,
         'status': status,

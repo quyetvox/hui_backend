@@ -51,10 +51,12 @@ class DBBill {
             'b.*',
             'ht.term_number',
             'ht.due_date',
+            'ht.bid_amount',
             'hu.hui_id',
             'hu.is_withdrawn',
             'h.name as hui_name',
             'h.price_before',
+            'h.commission_amount',
             'h.user_ids',
             'u.id as user_id',
             'u.name as user_name',
@@ -64,6 +66,7 @@ class DBBill {
           .join('hui h', 'hu.hui_id = h.id')
           .join('user u', 'hu.user_id = u.id')
           .whereEq('hu.user_id', id)
+          .whereEq('h.status', 2)
           .orderBy('ht.due_date')
           .orderBy('hu.hui_id', ascending: false)
           .get();
@@ -79,9 +82,13 @@ class DBBill {
             'b.*',
             'ht.term_number',
             'ht.due_date',
+            'ht.bid_amount',
             'hu.hui_id',
             'hu.is_withdrawn',
             'h.name as hui_name',
+            'h.price_before',
+            'h.commission_amount',
+            'h.user_ids',
             'u.id as user_id',
             'u.name as user_name',
           ])

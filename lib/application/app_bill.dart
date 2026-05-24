@@ -44,7 +44,7 @@ class AppBill {
       if (huiId <= 0 ||
           termNumber <= 0 ||
           winnerUserId <= 0 ||
-          bidAmount <= 0) {
+          bidAmount < 0) {
         return MResponse(success: false, message: 'Thông tin không hợp lệ!');
       }
 
