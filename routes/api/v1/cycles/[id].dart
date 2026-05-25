@@ -3,24 +3,11 @@ import 'package:dart_frog/dart_frog.dart';
 import 'package:hui_backend/application/app_hui_cycle.dart';
 
 Future<Response> onRequest(RequestContext context, String id) async {
-  final method = context.request.method;
-  final cycleId = int.tryParse(id);
-
-  if (cycleId == null || cycleId <= 0) {
-    return Response.json(
-      statusCode: HttpStatus.badRequest,
-      body: {'success': false, 'message': 'ID chu kỳ không hợp lệ!'},
-    );
-  }
-
-  switch (method) {
-    case HttpMethod.put:
-      return _handlePut(context, cycleId);
-    case HttpMethod.delete:
-      return _handleDelete(context, cycleId);
-    default:
-      return Response(statusCode: HttpStatus.methodNotAllowed);
-  }
+  return switch (context.request.method) {
+    HttpMethod.put => _handlePut(context, int.parse(id)),
+    HttpMethod.delete => _handleDelete(context, int.parse(id)),
+    _ => Future.value(Response(statusCode: HttpStatus.methodNotAllowed))
+  };
 }
 
 Future<Response> _handlePut(RequestContext context, int id) async {

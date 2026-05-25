@@ -14,11 +14,11 @@ class MUser {
   Set<String> providedFields;
 
   MUser({
-    required this.id,
     required this.name,
     required this.sdt,
     required this.email,
     required this.address,
+    this.id = 0,
     this.createdBy = 0,
     this.role = 3,
     this.createdAt,

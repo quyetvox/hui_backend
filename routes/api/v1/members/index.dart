@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dart_frog/dart_frog.dart';
 import 'package:hui_backend/application/app_user.dart';
+import 'package:hui_backend/domain/core/network/request_model.dart';
 import 'package:hui_backend/domain/models/user/user_model.dart';
 
 Future<Response> onRequest(RequestContext context) async {
@@ -12,9 +13,19 @@ Future<Response> onRequest(RequestContext context) async {
 }
 
 Future<Response> _listMembers(RequestContext context) async {
-  final user = context.read<MUser?>();
+  final request = MRequest(context);
+  final payload = request.payload;
+  if (payload == null) {
+    return Response.json(
+      statusCode: HttpStatus.unauthorized,
+      body: {
+        'success': false,
+        'message': 'Phiên làm việc đã hết hạn hoặc không hợp lệ!',
+      },
+    );
+  }
 
-  final res = await AppUser.instance.fetchMembers(user?.id ?? 0);
+  final res = await AppUser.instance.fetchMembers(payload.userId);
   return Response.json(
     statusCode: res.statusCode,
     body: res.toMap(),
@@ -30,7 +41,7 @@ Future<Response> _createMember(RequestContext context) async {
         statusCode: HttpStatus.unauthorized,
         body: {
           'success': false,
-          'message': 'Phiên làm việc đã hết hạn hoặc không hợp lệ!'
+          'message': 'Phiên làm việc đã hết hạn hoặc không hợp lệ!',
         },
       );
     }

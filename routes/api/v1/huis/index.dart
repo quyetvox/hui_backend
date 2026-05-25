@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dart_frog/dart_frog.dart';
 import 'package:hui_backend/application/app_hui.dart';
+import 'package:hui_backend/domain/core/network/request_model.dart';
 import 'package:hui_backend/domain/models/user/user_model.dart';
 
 Future<Response> onRequest(RequestContext context) async {
@@ -12,8 +13,8 @@ Future<Response> onRequest(RequestContext context) async {
 }
 
 Future<Response> _listHuis(RequestContext context) async {
-  final user = context.read<MUser?>();
-  if (user == null) {
+  final payload = MRequest(context).payload;
+  if (payload == null) {
     return Response.json(
       statusCode: HttpStatus.unauthorized,
       body: {
@@ -23,7 +24,7 @@ Future<Response> _listHuis(RequestContext context) async {
     );
   }
 
-  final res = await AppHui.instance.fetch(user.id);
+  final res = await AppHui.instance.fetch(payload.userId);
   if (res.success) {
     return Response.json(body: res.toMap());
   }

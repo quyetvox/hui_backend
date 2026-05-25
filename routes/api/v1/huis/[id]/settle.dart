@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:dart_frog/dart_frog.dart';
 import 'package:hui_backend/application/app_bill.dart';
-import 'package:hui_backend/domain/models/user/user_model.dart';
+import 'package:hui_backend/domain/core/network/request_model.dart';
 
 Future<Response> onRequest(RequestContext context, String id) async {
   return switch (context.request.method) {
@@ -11,10 +11,10 @@ Future<Response> onRequest(RequestContext context, String id) async {
 }
 
 Future<Response> _handlePost(RequestContext context, String id) async {
-  final body = await context.request.json() as Map<String, dynamic>;
-
-  final user = context.read<MUser?>();
-  if (user == null) {
+  final request = MRequest(context);
+  final body = await request.body;
+  final payload = request.payload;
+  if (payload == null) {
     return Response.json(
       statusCode: HttpStatus.unauthorized,
       body: {
@@ -24,7 +24,7 @@ Future<Response> _handlePost(RequestContext context, String id) async {
     );
   }
 
-  final res = await AppBill.instance.settleTerm(user.id, id, body);
+  final res = await AppBill.instance.settleTerm(payload.userId, id, body);
   if (res.success) {
     return Response.json(body: res.toMap());
   }

@@ -13,10 +13,10 @@ Future<Response> onRequest(RequestContext context) async {
 Future<Response> _login(RequestContext context) async {
   try {
     final body = await context.request.json() as Map<String, dynamic>;
-    final sdt = body['sdt'] as String?;
+    final username = body['user_name'] as String?;
     final password = body['password'] as String?;
 
-    if (sdt == null || password == null || sdt.isEmpty || password.isEmpty) {
+    if (username == null || password == null || username.isEmpty || password.isEmpty) {
       return Response.json(
         statusCode: HttpStatus.badRequest,
         body: {
@@ -26,7 +26,7 @@ Future<Response> _login(RequestContext context) async {
       );
     }
 
-    final res = await AppAuth.instance.login(sdt: sdt, password: password);
+    final res = await AppAuth.instance.login(userName: username, password: password);
     
     if (res.success && res.data != null) {
       final dataMap = res.data as Map<String, dynamic>;

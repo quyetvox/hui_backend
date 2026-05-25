@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dart_frog/dart_frog.dart';
 import 'package:hui_backend/application/app_bill.dart';
-import 'package:hui_backend/domain/models/user/user_model.dart';
+import 'package:hui_backend/domain/core/network/request_model.dart';
 import 'package:hui_backend/domain/tools/extention_helper.dart';
 
 Future<Response> onRequest(RequestContext context, String id) async {
@@ -15,8 +15,9 @@ Future<Response> onRequest(RequestContext context, String id) async {
 
 /// get list bills by member
 Future<Response> _handleGet(RequestContext context, String id) async {
-  final user = context.read<MUser?>();
-  if (user == null) {
+  final request = MRequest(context);
+  final payload = request.payload;
+  if (payload == null) {
     return Response.json(
       statusCode: HttpStatus.unauthorized,
       body: {

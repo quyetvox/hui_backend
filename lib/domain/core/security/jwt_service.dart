@@ -1,6 +1,6 @@
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:hui_backend/domain/core/configs/env.dart';
-import 'package:hui_backend/domain/models/auth/jwt_payload.dart';
+import 'package:hui_backend/domain/core/security/model/jwt_payload.dart';
 
 class JWTService {
   /// Sign a payload

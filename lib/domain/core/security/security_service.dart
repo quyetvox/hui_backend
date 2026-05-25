@@ -3,7 +3,7 @@ import 'package:crypto/crypto.dart';
 import 'package:encrypt/encrypt.dart';
 import 'package:hui_backend/domain/core/configs/env.dart';
 
-class SecurityUtils {
+class SecurityService {
   static String secret = API_SECRET_KEY;
 
   static Key get _key {

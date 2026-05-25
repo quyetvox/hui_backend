@@ -2,6 +2,7 @@ analyzer:
   errors:
     avoid_returning_this: ignore
     cascade_invocations: ignore
+    file_names: ignore
     inference_failure_on_collection_literal: ignore
     non_constant_identifier_names: ignore
     sort_constructors_first: ignore

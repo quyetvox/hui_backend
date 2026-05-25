@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'package:dart_frog/dart_frog.dart';
+import 'package:hui_backend/application/app_auth.dart';
 import 'package:hui_backend/domain/core/configs/env.dart';
 import 'package:hui_backend/domain/core/network/request_model.dart';
 import 'package:hui_backend/domain/core/network/response_mode.dart';
-import 'package:hui_backend/domain/core/security/security_utils.dart';
+import 'package:hui_backend/domain/core/security/security_service.dart';
 import 'package:hui_backend/domain/tools/extention_exception.dart';
 import 'package:hui_backend/domain/tools/logger.dart';
 
@@ -13,12 +14,22 @@ class CommonMiddleware {
       try {
         final request = MRequest(context);
         if (request.payload == null) {
-          throw const UnauthorizedException(message: 'Unauthorized access');
+          throw const UnauthorizedException(message: 'Unauthorized access!');
         }
-        // Basic payload validation
+
         if (!request.payload!.isValid) {
-          throw const UnauthorizedException(message: 'Invalid authorization token');
+          throw const UnauthorizedException(message: 'Unauthorized access!!');
         }
+
+        final accessToken = await AppAuth.instance
+            .fetchSessionByUserId(request.payload!.userId);
+        if (accessToken.isEmpty) {
+          throw const UnauthorizedException(message: 'Unauthorized access!!!');
+        }
+        if (accessToken != request.accessToken) {
+          throw const UnauthorizedException(message: 'Unauthorized access!!!!');
+        }
+
         return handler(context);
       } on UnauthorizedException catch (e) {
         return Response.json(
@@ -82,7 +93,7 @@ class CommonMiddleware {
       final uri = context.request.uri;
       final fullPath = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
       final message = '$timestamp$fullPath';
-      final isValid = SecurityUtils.validateSignature(message, signature);
+      final isValid = SecurityService.validateSignature(message, signature);
 
       if (!isValid) {
         return Response(statusCode: 403, body: 'Invalid signature');
@@ -108,7 +119,7 @@ class CommonMiddleware {
       final body = await response.body();
       if (body.isEmpty) return response;
 
-      final encryptedBody = SecurityUtils.encrypt(body);
+      final encryptedBody = SecurityService.encrypt(body);
 
       return response.copyWith(
         body: encryptedBody,

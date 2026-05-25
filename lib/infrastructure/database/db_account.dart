@@ -34,13 +34,48 @@ class DBAccount {
     try {
       // Find the account and user details matching phone (sdt)
       return await QueryBuilder('$tableName a')
-          .select(['a.id as account_id', 'a.user_id as id', 'a.password_hash', 'u.name', 'u.role', 'u.sdt', 'u.email', 'u.address'])
+          .select([
+            'a.id as account_id',
+            'a.user_id as id',
+            'a.password_hash',
+            'u.name',
+            'u.role',
+            'u.sdt',
+            'u.email',
+            'u.address'
+          ])
           .join('${DBUser.tableName} u', 'a.user_id = u.id')
           .whereOrEq('u.sdt', sdt)
           .whereOrEq('u.email', sdt)
           .first();
     } catch (e) {
       return null;
+    }
+  }
+
+  Future<String> fetchSessionByUserId(int userId) async {
+    try {
+      final session = await QueryBuilder(tableName)
+          .select(['access_token'])
+          .whereEq('user_id', userId)
+          .first();
+      return (session?['access_token'] as String?) ?? '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  ///update access_token
+  Future<bool> updateAccessToken({
+    required int userId,
+    String? accessToken,
+  }) async {
+    try {
+      return await QueryBuilder(tableName).whereEq('user_id', userId).update({
+        'access_token': accessToken,
+      }).execute();
+    } catch (e) {
+      throw Exception('DBAccount updateAccessToken error: $e');
     }
   }
 
@@ -56,7 +91,9 @@ class DBAccount {
             .insert(user.toMapCreate())
             .insertGetId();
 
-        if (userId <= 0) throw Exception('RegisterTransaction: user insert failed!');
+        if (userId <= 0) {
+          throw Exception('RegisterTransaction: user insert failed!');
+        }
 
         // 2. Insert credential account
         final accountWithUserId = MAccount(
@@ -73,7 +110,9 @@ class DBAccount {
             .insert(accountWithUserId.toMapCreate())
             .execute();
 
-        if (!accountCreated) throw Exception('RegisterTransaction: account insert failed!');
+        if (!accountCreated) {
+          throw Exception('RegisterTransaction: account insert failed!');
+        }
 
         return userId;
       });

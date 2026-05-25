@@ -1,6 +1,6 @@
 import 'package:dart_frog/dart_frog.dart';
-import 'package:hui_backend/domain/models/auth/jwt_payload.dart';
-import 'package:hui_backend/infrastructure/services/jwt_service.dart';
+import 'package:hui_backend/domain/core/security/jwt_service.dart';
+import 'package:hui_backend/domain/core/security/model/jwt_payload.dart';
 
 class MRequest {
   final RequestContext context;
