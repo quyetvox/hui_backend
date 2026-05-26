@@ -33,9 +33,7 @@ class CommonMiddleware {
         return handler(context);
       } on UnauthorizedException catch (e) {
         return Response.json(
-          body: MResponse<bool>()
-            ..error(e.message)
-            ..toMap(),
+          body: MResponse(message: e.message, success: false).toMap(),
           statusCode: e.statusCode,
           headers: {
             'Set-Cookie':

@@ -4,6 +4,7 @@ analyzer:
     cascade_invocations: ignore
     file_names: ignore
     inference_failure_on_collection_literal: ignore
+    inference_failure_on_instance_creation: ignore
     non_constant_identifier_names: ignore
     sort_constructors_first: ignore
     strict_raw_type: ignore

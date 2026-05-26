@@ -33,6 +33,20 @@ class AppBill {
     }
   }
 
+  Future<MResponse> fetchHuiBills(int huiId) async {
+    try {
+      final res = await DBBill.instance.fetchByHuiId(huiId);
+      final bills = res.map(MBillTermRes.fromMap).toList();
+      return MResponse(
+        message: 'Lấy hóa đơn thành công!',
+        data: bills.map((e) => e.toMapResponse()).toList(),
+      );
+    } catch (e) {
+      unawaited(Logger.instance.logException('AppBill.fetchUserBills', e));
+      return MResponse(success: false, message: 'Lỗi lấy hóa đơn: $e');
+    }
+  }
+
   Future<MResponse> settleTerm(
       int userId, String id, Map<String, dynamic> body) async {
     try {
