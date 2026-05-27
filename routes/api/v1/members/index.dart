@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:dart_frog/dart_frog.dart';
 import 'package:hui_backend/application/app_user.dart';
 import 'package:hui_backend/domain/core/network/request_model.dart';
-import 'package:hui_backend/domain/models/user/user_model.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   return switch (context.request.method) {
@@ -34,9 +33,9 @@ Future<Response> _listMembers(RequestContext context) async {
 
 Future<Response> _createMember(RequestContext context) async {
   try {
-    final body = await context.request.json() as Map<String, dynamic>;
-    final user = context.read<MUser?>();
-    if (user == null) {
+    final request = MRequest(context);
+    final body = await request.body;
+    if (request.payload == null) {
       return Response.json(
         statusCode: HttpStatus.unauthorized,
         body: {
@@ -46,7 +45,8 @@ Future<Response> _createMember(RequestContext context) async {
       );
     }
 
-    final res = await AppUser.instance.createUser(user.id, body);
+    final res =
+        await AppUser.instance.createUser(request.payload!.userId, body);
     return Response.json(
       statusCode: res.statusCode,
       body: res.toMap(),
