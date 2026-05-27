@@ -16,4 +16,4 @@ final FRONTEND_URL = 'http://$DOMAIN_NAME:5000';
 final APP_NAME = Platform.environment['APP_NAME'] ?? '';
 final API_SECRET_KEY = Platform.environment['API_SECRET_KEY'] ?? '';
 final TIME_DIFF =
-    int.tryParse(Platform.environment['TIME_DIFF'] ?? '300') ?? 300;
+    int.tryParse(Platform.environment['TIME_DIFF'] ?? '300') ?? 600;

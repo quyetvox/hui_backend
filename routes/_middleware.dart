@@ -1,7 +1,12 @@
 import 'package:dart_frog/dart_frog.dart';
+import 'package:hui_backend/domain/middlewares/common_middleware.dart';
 
 Handler middleware(Handler handler) {
-  return handler.use(requestLogger()).use(_corsMiddleware());
+  return handler
+      .use(CommonMiddleware.encryptResponse)
+      .use(CommonMiddleware.validateSignature)
+      .use(CommonMiddleware.logger)
+      .use(_corsMiddleware());
 }
 
 Middleware _corsMiddleware() {
@@ -30,7 +35,7 @@ Map<String, String> _corsHeaders(RequestContext context) {
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Headers':
-        'Origin, Content-Type, Accept, Authorization, x-browser-fingerprint, x-device-id',
+        'Origin, Content-Type, Accept, Authorization, X-Browser-Fingerprint, X-Device-Id, X-Signature, X-Timestamp',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Credentials': 'true',
   };

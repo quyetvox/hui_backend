@@ -11,6 +11,9 @@ import 'package:hui_backend/domain/tools/logger.dart';
 class CommonMiddleware {
   static Handler verifyAuth(Handler handler) {
     return (context) async {
+      if (context.request.method == HttpMethod.options) {
+        return handler(context);
+      }
       try {
         final request = MRequest(context);
         if (request.payload == null) {
@@ -58,9 +61,9 @@ class CommonMiddleware {
         Logger.instance.logAccess(
           '${DateTime.now()} '
           'IP: $ip '
+          '(${stopwatch.elapsedMilliseconds} ms) '
           '[${response.statusCode}] '
-          '${context.request.method.value} ${context.request.url.path} '
-          '(${stopwatch.elapsedMilliseconds} ms)',
+          '${context.request.method.value} ${context.request.url.path}',
         ),
       );
 
@@ -70,6 +73,9 @@ class CommonMiddleware {
 
   static Handler validateSignature(Handler handler) {
     return (context) async {
+      if (context.request.method == HttpMethod.options) {
+        return handler(context);
+      }
       final signature = context.request.headers['X-Signature'];
       final timestampStr = context.request.headers['X-Timestamp'];
 
@@ -91,8 +97,8 @@ class CommonMiddleware {
       final uri = context.request.uri;
       final fullPath = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
       final message = '$timestamp$fullPath';
-      final isValid = SecurityService.validateSignature(message, signature);
 
+      final isValid = SecurityService.validateSignature(message, signature);
       if (!isValid) {
         return Response(statusCode: 403, body: 'Invalid signature');
       }
