@@ -4,7 +4,7 @@ import 'package:hui_backend/application/app_bill.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   return switch (context.request.method) {
-    HttpMethod.post => _runPenaltyCron(context),
+    //HttpMethod.post => _runPenaltyCron(context),
     _ => Future.value(Response(statusCode: HttpStatus.methodNotAllowed))
   };
 }

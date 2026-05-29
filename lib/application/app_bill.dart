@@ -19,6 +19,18 @@ class AppBill {
   AppBill._();
   static final AppBill instance = AppBill._();
 
+  ///fetch by id internal
+  Future<MUserTermBill?> fetchByIdInternal(int id) async {
+    try {
+      final res = await DBBill.instance.fetchById(id);
+      if (res == null) return null;
+      return MUserTermBill.fromMap(res);
+    } catch (e) {
+      unawaited(Logger.instance.logException('AppBill.fetchByIdInternal', e));
+      return null;
+    }
+  }
+
   Future<MResponse> fetchUserBills(int userId) async {
     try {
       final res = await DBBill.instance.fetchByUserId(userId);
@@ -55,10 +67,7 @@ class AppBill {
       final winnerUserId = body['winner_user_id'].toString().stringToInt();
       final bidAmount = body['bid_amount'].toString().stringToNum;
 
-      if (huiId <= 0 ||
-          termNumber <= 0 ||
-          winnerUserId <= 0 ||
-          bidAmount < 0) {
+      if (huiId <= 0 || termNumber <= 0 || winnerUserId <= 0 || bidAmount < 0) {
         return MResponse(success: false, message: 'Thông tin không hợp lệ!');
       }
 
@@ -172,56 +181,35 @@ class AppBill {
     }
   }
 
-  Future<MResponse> payBill({
-    required int billId,
-    required int amount,
-    String? note,
-  }) async {
+  Future<MResponse> payBill(Map<String, dynamic> body, int userId) async {
     try {
-      if (amount <= 0) {
-        return MResponse(
-            success: false, message: 'Số tiền đóng hụi phải lớn hơn 0!');
-      }
+      final id = body['bill_id'].toString().stringToInt();
+      final note = body['note']?.toString();
 
-      final billData = await DBBill.instance.fetchById(billId);
-      if (billData == null) {
+      final billTerm = await fetchByIdInternal(id);
+      if (billTerm == null) {
         return MResponse(
             success: false, message: 'Hóa đơn đóng hụi không tồn tại!');
       }
 
-      final expected =
-          int.tryParse(billData['expected_amount']?.toString() ?? '0') ?? 0;
-      final penalty =
-          int.tryParse(billData['penalty_amount']?.toString() ?? '0') ?? 0;
-      final paid =
-          int.tryParse(billData['remaining_amount']?.toString() ?? '0') ?? 0;
+      if (billTerm.status != 1) {
+        return MResponse(success: false, message: 'Hóa đơn này đã được xử lý!');
+      }
 
-      final totalDue = expected + penalty;
-      final remaining = totalDue - paid;
-
-      if (amount > remaining) {
+      if (billTerm.createdBy != userId) {
         return MResponse(
-          success: false,
-          message:
-              'Số tiền đóng vượt quá dư nợ còn lại (Tối đa: $remaining đ)!',
-        );
+            success: false, message: 'Hóa đơn này không thuộc về bạn!');
       }
 
       final success = await QueryBuilder.transaction<bool>((conn) async {
-        final newPaid = paid + amount;
-        final status = newPaid >= totalDue ? 3 : 2; // 3: paid, 2: partial
+        // 1. Update status unpaid to paid
+        await DBBill.instance.updatePaidStatus(id, connection: conn);
 
-        // 1. Update bill progress
-        await DBBill.instance.updatePaymentProgress(
-            billId, newPaid, penalty, status,
-            connection: conn);
-
-        // 2. Insert ledger payment transaction
+        // 2. Create transaction
         final txn = MPaymentTransaction(
-          id: 0,
-          userTermBillId: billId,
-          amount: amount,
-          type: 'payment',
+          userTermBillId: id,
+          amount: billTerm.remainingAmount,
+          type: billTerm.type,
           note: note ?? 'Đóng tiền hụi kỳ',
         );
         final txnId =
@@ -230,7 +218,6 @@ class AppBill {
           throw Exception(
               'AppBill.payBill: failed to insert payment transaction');
         }
-
         return true;
       });
 

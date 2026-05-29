@@ -45,6 +45,7 @@ class MUserTermBill {
       status: map['status'].toString().stringToInt(defaultValue: 1),
       createdAt: map['created_at']?.toString().stringToDateTime,
       updatedAt: map['updated_at']?.toString().stringToDateTime,
+      createdBy: map['created_by'].toString().stringToInt(defaultValue: 0),
       providedFields: {
         if (map.containsKey('penalty_amount')) 'penalty_amount',
         if (map.containsKey('remaining_amount')) 'remaining_amount',
@@ -64,8 +65,6 @@ class MUserTermBill {
       'remaining_amount': remainingAmount,
       'total_bid_amount': totalBidAmount,
       'status': status,
-      'created_at': createdAt?.toIso8601String(),
-      'updated_at': updatedAt?.toIso8601String(),
     };
   }
 

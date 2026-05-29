@@ -17,3 +17,4 @@ final APP_NAME = Platform.environment['APP_NAME'] ?? '';
 final API_SECRET_KEY = Platform.environment['API_SECRET_KEY'] ?? '';
 final TIME_DIFF =
     int.tryParse(Platform.environment['TIME_DIFF'] ?? '300') ?? 600;
+const DEBUG_MODE = bool.fromEnvironment('DEBUG_MODE', defaultValue: false);

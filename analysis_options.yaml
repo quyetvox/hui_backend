@@ -1,7 +1,9 @@
 analyzer:
   errors:
+    avoid_redundant_argument_values: ignore
     avoid_returning_this: ignore
     cascade_invocations: ignore
+    constant_identifier_names: ignore
     file_names: ignore
     inference_failure_on_collection_literal: ignore
     inference_failure_on_instance_creation: ignore

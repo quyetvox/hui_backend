@@ -153,6 +153,18 @@ class DBBill {
     }
   }
 
+  Future<bool> updatePaidStatus(int id, {dynamic connection}) async {
+    try {
+      return await QueryBuilder(tableName)
+          .useConnection(connection)
+          .whereEq('id', id)
+          .update({'status': 3})
+          .execute();
+    } catch (e) {
+      throw Exception('DBBill setPaidStatus error: $e');
+    }
+  }
+
   Future<bool> updatePaymentProgress(
     int id,
     int paidAmount,

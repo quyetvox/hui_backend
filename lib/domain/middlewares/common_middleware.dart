@@ -76,6 +76,10 @@ class CommonMiddleware {
       if (context.request.method == HttpMethod.options) {
         return handler(context);
       }
+
+      ///DEBUG
+      if (DEBUG_MODE) return handler(context);
+
       final signature = context.request.headers['X-Signature'];
       final timestampStr = context.request.headers['X-Timestamp'];
 
@@ -109,6 +113,9 @@ class CommonMiddleware {
   static Handler encryptResponse(Handler handler) {
     return (context) async {
       final response = await handler(context);
+
+      ///DEBUG
+      if (DEBUG_MODE) return response;
 
       // We only encrypt successful responses.
       if (response.statusCode != 200) return response;
