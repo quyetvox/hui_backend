@@ -7,6 +7,9 @@ class MUser {
   final String email;
   final String address;
   final int role;
+  final String bank;
+  final String stk;
+  final String qrcode;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   int createdBy;
@@ -21,6 +24,9 @@ class MUser {
     this.id = 0,
     this.createdBy = 0,
     this.role = 3,
+    this.bank = '',
+    this.stk = '',
+    this.qrcode = '',
     this.createdAt,
     this.updatedAt,
     this.providedFields = const {},
@@ -38,6 +44,9 @@ class MUser {
       email: map['email']?.toString() ?? '',
       address: map['address']?.toString() ?? '',
       role: map['role'].toString().stringToInt(defaultValue: 3),
+      bank: map['bank']?.toString() ?? '',
+      stk: map['stk']?.toString() ?? '',
+      qrcode: map['qrcode']?.toString() ?? '',
       createdAt: map['created_at']?.toString().stringToDateTime,
       updatedAt: map['updated_at']?.toString().stringToDateTime,
       providedFields: {
@@ -58,6 +67,9 @@ class MUser {
       'email': email,
       'address': address,
       'role': role,
+      'bank': bank,
+      'stk': stk,
+      'qrcode': qrcode,
       //'created_at': createdAt?.toIso8601String(),
       //'updated_at': updatedAt?.toIso8601String(),
     };

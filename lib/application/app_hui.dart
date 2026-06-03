@@ -25,7 +25,9 @@ class AppHui {
     } catch (e) {
       unawaited(Logger.instance.logException('AppHui.fetch', e));
       return MResponse(
-          success: false, message: 'Lỗi lấy danh sách dây hụi: $e');
+        success: false,
+        message: 'Lỗi lấy danh sách dây hụi: $e',
+      );
     }
   }
 
@@ -68,9 +70,10 @@ class AppHui {
 
       if (request.canNotUpdate) {
         return MResponse(
-            success: false,
-            message:
-                'Dữ liệu cập nhật không hợp lệ hoặc không có quyền cập nhật!');
+          success: false,
+          message:
+              'Dữ liệu cập nhật không hợp lệ hoặc không có quyền cập nhật!',
+        );
       }
 
       final hui = await fetchByIdInternal(id);
@@ -80,9 +83,10 @@ class AppHui {
 
       if (hui.status != 1) {
         return MResponse(
-            success: false,
-            message:
-                'Chỉ có thể sửa thông tin khi dây hụi đang ở trạng thái lập (planing)!');
+          success: false,
+          message:
+              'Chỉ có thể sửa thông tin khi dây hụi đang ở trạng thái lập (planing)!',
+        );
       }
 
       final success = await QueryBuilder(DBHui.tableName)
@@ -112,15 +116,16 @@ class AppHui {
 
       if (hui.status != 1) {
         return MResponse(
-            success: false,
-            message: 'Không thể thêm thành viên vào dây hụi đã bắt đầu!');
+          success: false,
+          message: 'Không thể thêm thành viên vào dây hụi đã bắt đầu!',
+        );
       }
 
-      final existing =
-          await DBHuiUser.instance.fetchByHuiAndUser(huiId, userId);
-      if (existing != null) {
+      if (hui.memberIds.contains(userId)) {
         return MResponse(
-            success: false, message: 'Thành viên đã ở trong dây hụi này!');
+          success: false,
+          message: 'Thành viên đã ở trong dây hụi này!',
+        );
       }
 
       final success = await QueryBuilder.transaction<bool>((conn) async {
@@ -155,14 +160,16 @@ class AppHui {
 
       if (hui.status != 1) {
         return MResponse(
-            success: false,
-            message: 'Không thể xoá thành viên khỏi dây vì hụi đã bắt đầu!');
+          success: false,
+          message: 'Không thể xoá thành viên khỏi dây vì hụi đã bắt đầu!',
+        );
       }
 
-      final huiUser = await DBHuiUser.instance.fetchByHuiAndUser(huiId, userId);
-      if (huiUser == null) {
+      if (!hui.memberIds.contains(userId)) {
         return MResponse(
-            success: false, message: 'Thành viên không ở trong dây hụi này!');
+          success: false,
+          message: 'Thành viên không ở trong dây hụi này!',
+        );
       }
 
       final success = await QueryBuilder.transaction<bool>((conn) async {
@@ -197,12 +204,16 @@ class AppHui {
 
       if (huiData.status != 1) {
         return MResponse(
-            success: false, message: 'Dây hụi đã bắt đầu hoặc kết thúc!');
+          success: false,
+          message: 'Dây hụi đã bắt đầu hoặc kết thúc!',
+        );
       }
 
       if (huiData.memberIds.isEmpty) {
         return MResponse(
-            success: false, message: 'Dây hụi đang không có thành viên nào!');
+          success: false,
+          message: 'Dây hụi đang không có thành viên nào!',
+        );
       }
 
       final success = await QueryBuilder.transaction<bool>((conn) async {
@@ -228,47 +239,64 @@ class AppHui {
         for (var i = 0; i < huiData.memberIds.length; i++) {
           final memberId = huiData.memberIds[i];
           if (cycleData.type == 'month') {
-            currentDate = DateTime(currentDate.year,
-                currentDate.month + cycleData.value, currentDate.day);
+            currentDate = DateTime(
+              currentDate.year,
+              currentDate.month + cycleData.value,
+              currentDate.day,
+            );
           } else if (cycleData.type == 'week') {
             currentDate = currentDate.add(Duration(days: 7 * cycleData.value));
           } else if (cycleData.type == 'day') {
             currentDate = currentDate.add(Duration(days: cycleData.value));
           } else if (cycleData.type == 'year') {
-            currentDate = DateTime(currentDate.year + cycleData.value,
-                currentDate.month, currentDate.day);
+            currentDate = DateTime(
+              currentDate.year + cycleData.value,
+              currentDate.month,
+              currentDate.day,
+            );
           } else {
             currentDate = DateTime(
-                currentDate.year, currentDate.month + 1, currentDate.day);
+              currentDate.year,
+              currentDate.month + 1,
+              currentDate.day,
+            );
           }
-          huiUsers.add(MHuiUser(
-            id: 0,
-            huiId: huiId,
-            userId: memberId,
-            isWithdrawn: 0,
-          ));
-          huiTerms.add(MHuiTerm(
-            id: 0,
-            huiId: huiId,
-            termNumber: i + 1,
-            bidAmount: 0,
-            dueDate: currentDate,
-          ));
+          huiUsers.add(
+            MHuiUser(
+              id: 0,
+              huiId: huiId,
+              userId: memberId,
+              isWithdrawn: 0,
+            ),
+          );
+          huiTerms.add(
+            MHuiTerm(
+              id: 0,
+              huiId: huiId,
+              termNumber: i + 1,
+              bidAmount: 0,
+              dueDate: currentDate,
+            ),
+          );
         }
 
         await DBHuiUser.instance.createMany(
-            huiUsers.map((e) => e.toMapCreate()).toList(),
-            connection: conn);
+          huiUsers.map((e) => e.toMapCreate()).toList(),
+          connection: conn,
+        );
         await DBHuiTerm.instance.createMany(
-            huiTerms.map((e) => e.toMapCreate()).toList(),
-            connection: conn);
+          huiTerms.map((e) => e.toMapCreate()).toList(),
+          connection: conn,
+        );
 
         return true;
       });
 
       if (!success) {
         return MResponse(
-            success: false, message: 'Khởi chạy dây hụi thất bại!');
+          success: false,
+          message: 'Khởi chạy dây hụi thất bại!',
+        );
       }
 
       return MResponse(message: 'Khởi chạy dây hụi thành công!');
